@@ -24,16 +24,17 @@ HOW TO EDIT AND REBUILD (needs Node.js, no other installs)
 
 THINGS THAT ARE NOT FINISHED - READ BEFORE LAUNCH
 
-  1. The three forms do not send anything. They check the fields and show a
-     thank-you message, but no email or record is created. Whoever hosts the
-     site must connect the forms to a form service or email before launch.
+  1. The three forms are set up for Netlify but are not switched on. After the
+     first upload, turn on "Enable form detection" in the Netlify project's
+     Forms page, upload the site again, and add an email notification. Send a
+     test from each form. On any other host the forms will not send until
+     someone connects them to a form service.
 
   2. The front porch project shows "[CONFIRM city]" in 4 places (home page,
      projects page, and the porch project page). Replace with the real city.
 
-  3. The privacy page has one paragraph about Google Analytics marked
-     "[CONFIRM before launch]". Keep it only if Analytics is turned on;
-     otherwise delete it.
+  3. The privacy page says the site runs on Netlify. Change that if you use a
+     different host. If you add Google Analytics, add a paragraph about it.
 
   4. Google Analytics and Search Console are not set up.
 

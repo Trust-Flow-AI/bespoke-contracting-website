@@ -21,6 +21,7 @@ const locText = (p) => p.location.replace(/\s*\[CONFIRM[^\]]*\]/g, '').trim();
 const locHtml = (p) => mark(p.location);
 
 // Request form behaviour: phone OR email is enough; budget "range" reveals a free-text field. No calendar, ever.
+// Sends to Netlify Forms (the form tag carries data-netlify). On another host, connect a different form service here.
 const formScript = `<script>
 document.querySelectorAll('form.request').forEach(function (f) {
   var b = f.querySelector('select[name=budget]'), r = f.querySelector('.budget-range');
@@ -30,8 +31,19 @@ document.querySelectorAll('form.request').forEach(function (f) {
     var em = f.querySelector('[name=email]'), ph = f.querySelector('[name=phone]'), msg = f.querySelector('.reach-error');
     if (!em.value.trim() && !ph.value.trim()) { msg.hidden = false; ph.focus(); return; }
     msg.hidden = true;
-    f.querySelector('.after').hidden = false;
-    f.querySelector('button[type=submit]').disabled = true;
+    var btn = f.querySelector('button[type=submit]');
+    btn.disabled = true;
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(new FormData(f)).toString()
+    }).then(function (res) {
+      if (!res.ok) throw res;
+      f.querySelector('.after').hidden = false;
+    }).catch(function () {
+      btn.disabled = false;
+      alert('Sorry, that did not send. Please call or text ${site.phone} instead.');
+    });
   });
 });
 </script>`;
@@ -188,7 +200,7 @@ const galleryByStage = (items) => {
 // short description, and phone OR email. No street address up front. Ends with a project request, never a calendar.
 const opts = (prompt, list) => `<option value="">${prompt}</option>${list.map((t) => `<option>${t}</option>`).join('')}`;
 const requestForm = (id) => `
-<form class="request">
+<form class="request" name="${id === 'req' ? 'ballpark' : id}" method="POST" data-netlify="true">
 <div class="row"><div><label for="${id}-name">Name</label><input id="${id}-name" name="name" required autocomplete="name"></div><div><label for="${id}-city">City or ZIP code</label><input id="${id}-city" name="city" required autocomplete="address-level2"></div></div>
 <fieldset class="reach"><legend>How can we reach you?</legend><p class="hint">${request.contactHint}</p>
 <div class="row"><div><label for="${id}-phone">Phone</label><input id="${id}-phone" name="phone" type="tel" autocomplete="tel"></div><div><label for="${id}-email">Email</label><input id="${id}-email" name="email" type="email" autocomplete="email"></div></div>
@@ -440,7 +452,7 @@ ${areasBlock()}`,
 // Privacy
 add('/privacy/', layout({
   title: 'Privacy Policy | Bespoke Contracting LLC', desc: 'How Bespoke Contracting LLC handles information submitted through this website.', path: '/privacy/', noindex: true,
-  // Round 2 draft for Tyler's review. Describes the launch setup: Webflow form handling, Google Workspace email.
+  // Describes the launch setup: Netlify form handling, Google Workspace email. If Google Analytics is added later, add a paragraph about it here.
   body: `<section><div class="wrap narrow prose"><h1>Privacy Policy</h1>
 <p>This page explains what happens to the information you send ${site.name} through this website.</p>
 <h2>What we collect</h2>
@@ -448,9 +460,7 @@ add('/privacy/', layout({
 <h2>How we use it</h2>
 <p>We use your information to review your request, discuss a ballpark or estimate, communicate with you about your project, and arrange a site visit if we invite you to one. Scheduling invitations are sent privately, by email or another way we agree on with you.</p>
 <h2>Who handles it</h2>
-<p>This website runs on Webflow. Webflow processes and stores form submissions and sends them to our business email, which runs on Google Workspace. We don’t sell your information, and we don’t share it with anyone else for marketing.</p>
-<h2>Analytics and cookies</h2>
-<p>${mark('[CONFIRM before launch: keep this paragraph only if Google Analytics is turned on]')} We use Google Analytics to understand how visitors find and use the site. Google Analytics uses cookies and collects information such as the pages you visit, your device type, and your approximate location. It doesn’t give us your name or contact details.</p>
+<p>This website runs on Netlify. Netlify processes and stores form submissions and sends them to our business email, which runs on Google Workspace. We don’t sell your information, and we don’t share it with anyone else for marketing.</p>
 <h2>Questions</h2>
 <p>Email <a href="mailto:${site.email}">${site.email}</a> or call or text <a href="tel:${site.phoneTel}">${site.phone}</a>.</p></div></section>`,
 }));

@@ -47,7 +47,7 @@
 </div>
 </div></section><div class="trust"><div class="wrap"><ul><li>Insured</li><li>Free ballpark estimates</li><li>Design & build</li></ul></div></div>
 <section><div class="wrap narrow">
-<form class="request">
+<form class="request" name="ballpark" method="POST" data-netlify="true">
 <div class="row"><div><label for="req-name">Name</label><input id="req-name" name="name" required autocomplete="name"></div><div><label for="req-city">City or ZIP code</label><input id="req-city" name="city" required autocomplete="address-level2"></div></div>
 <fieldset class="reach"><legend>How can we reach you?</legend><p class="hint">Phone or email: either one is enough.</p>
 <div class="row"><div><label for="req-phone">Phone</label><input id="req-phone" name="phone" type="tel" autocomplete="tel"></div><div><label for="req-email">Email</label><input id="req-email" name="email" type="email" autocomplete="email"></div></div>
@@ -58,7 +58,7 @@
 <div><label for="req-budget">Have a budget range in mind? (Optional)</label><select id="req-budget" name="budget"><option value="">Select an option</option><option>Not sure yet</option><option>Prefer to discuss</option><option>I have a range in mind</option></select>
 <div class="budget-range" hidden><label for="req-range">Amount or range</label><input id="req-range" name="budget_range"></div><div class="hint">A rough range helps us suggest materials and options. It’s fine if you’re still figuring that out.</div></div></div>
 <button class="btn btn-gold" type="submit">Send project request</button>
-<p class="after notice" hidden>Thanks for telling us about your project. We’ll review the details and get back to you about the next step.<br><span class="confirm">Preview only: this form is not connected yet. Requests will go to Tyler by email once the site moves to Webflow.</span></p>
+<p class="after notice" hidden>Thanks for telling us about your project. We’ll review the details and get back to you about the next step.</p>
 </form>
 <p style="margin-top:1.5em">Prefer to talk? Call or text <a href="tel:+19137084765">913-708-4765</a> or email <a href="mailto:tyler@bespokecontractingllc.com">tyler@bespokecontractingllc.com</a>.</p></div></section>
 </main>
@@ -84,8 +84,19 @@ document.querySelectorAll('form.request').forEach(function (f) {
     var em = f.querySelector('[name=email]'), ph = f.querySelector('[name=phone]'), msg = f.querySelector('.reach-error');
     if (!em.value.trim() && !ph.value.trim()) { msg.hidden = false; ph.focus(); return; }
     msg.hidden = true;
-    f.querySelector('.after').hidden = false;
-    f.querySelector('button[type=submit]').disabled = true;
+    var btn = f.querySelector('button[type=submit]');
+    btn.disabled = true;
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(new FormData(f)).toString()
+    }).then(function (res) {
+      if (!res.ok) throw res;
+      f.querySelector('.after').hidden = false;
+    }).catch(function () {
+      btn.disabled = false;
+      alert('Sorry, that did not send. Please call or text 913-708-4765 instead.');
+    });
   });
 });
 </script>

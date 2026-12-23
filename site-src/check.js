@@ -119,7 +119,9 @@ for (const q of ['Attention to detail, impeccable execution, and love for God an
 not('/about/', 'on every project'); not('/about/', 'Class A'); not('/about/', 'rental house');
 order('/about/', ['The work you don’t see', 'Tyler beside a Bespoke builder’s plaque.', 'Materials that fit the project'], 'Tyler photo beside the section'); hasRaw('/about/', 'about-tyler-builders-plaque');
 // Privacy (Round 2): actual uses and handlers, no blanket line, no internal note.
-for (const s of ['review your request, discuss a ballpark or estimate, communicate with you about your project, and arrange a site visit', 'Webflow', 'Google Workspace', 'Google Analytics']) has('/privacy/', s);
+for (const s of ['review your request, discuss a ballpark or estimate, communicate with you about your project, and arrange a site visit', 'Netlify', 'Google Workspace']) has('/privacy/', s);
+for (const s of ['Webflow', 'Google Analytics', 'CONFIRM']) not('/privacy/', s);
+for (const [p, n] of [['/', 'home'], ['/contact/', 'contact'], ['/request-a-ballpark/', 'ballpark']]) { hasRaw(p, `<form class="request" name="${n}" method="POST" data-netlify="true">`); not(p, 'Preview only'); }
 not('/privacy/', 'We do not sell or share it'); not('/privacy/', 'CONFIRM final wording'); not('/privacy/', 'basic analytics');
 has('/faq/', 'Answers to common questions about planning a deck or outdoor living project with Bespoke.');
 const faqQs = ['How much does a new deck cost?', 'What is included in the free ballpark?', 'How long does it take to build a deck?', 'Can you help me visualize the design?', 'How do I get started?', 'What warranty do you offer?', 'Are you insured?', 'What decking materials can I choose?', 'Do you install Trex, TimberTech, or Deckorators?', 'What’s the difference between composite and PVC decking?', 'What framing options are available?', 'What railing options can I choose?', 'Will my project need a permit?', 'Should I repair, resurface, or replace my deck?', 'Do you stain or seal new wood decks?', 'Can I add a roof or pergola later?', 'Where do you work?', 'Can you build an elevated deck or exterior staircase?', 'Do you take on smaller projects?'];

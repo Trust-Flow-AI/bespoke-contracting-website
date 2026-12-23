@@ -21,9 +21,9 @@ const site = {
   warranty: 'We offer one year on general workmanship and five years on structural workmanship for new deck framing. Manufacturer warranties cover materials separately. For repairs, workmanship coverage applies to the new work performed. Full terms are provided in the written project agreement.',
   description: 'Bespoke is a Kansas City outdoor living design-build company. We work with you on the layout and materials for your deck, porch, or pergola, then build it.',
   gbpUrl: 'https://maps.app.goo.gl/griE3bqvJVq4U5jV8',
-  // Preview forms are not wired to email; delivery is built in Webflow at launch (decision 2026-12-11).
-  formsLive: false,
-  formsPreviewNote: 'Preview only: this form is not connected yet. Requests will go to Tyler by email once the site moves to Webflow.',
+  // Forms send through Netlify Forms once the site is hosted there with form detection turned on.
+  formsLive: true,
+  formsPreviewNote: 'Preview only: this form is not connected yet.',
 };
 
 const serviceAreas = {

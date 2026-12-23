@@ -80,7 +80,7 @@
 <h2 style="margin-top:0">Request a free ballpark</h2>
 <p class="lead">Tell us what you’d like to build. We’ll review your project and, if a visit makes sense, send you a link to choose a time. A visit takes about an hour and helps us put together a free ballpark range.</p>
 
-<form class="request">
+<form class="request" name="home" method="POST" data-netlify="true">
 <div class="row"><div><label for="home-name">Name</label><input id="home-name" name="name" required autocomplete="name"></div><div><label for="home-city">City or ZIP code</label><input id="home-city" name="city" required autocomplete="address-level2"></div></div>
 <fieldset class="reach"><legend>How can we reach you?</legend><p class="hint">Phone or email: either one is enough.</p>
 <div class="row"><div><label for="home-phone">Phone</label><input id="home-phone" name="phone" type="tel" autocomplete="tel"></div><div><label for="home-email">Email</label><input id="home-email" name="email" type="email" autocomplete="email"></div></div>
@@ -91,7 +91,7 @@
 <div><label for="home-budget">Have a budget range in mind? (Optional)</label><select id="home-budget" name="budget"><option value="">Select an option</option><option>Not sure yet</option><option>Prefer to discuss</option><option>I have a range in mind</option></select>
 <div class="budget-range" hidden><label for="home-range">Amount or range</label><input id="home-range" name="budget_range"></div><div class="hint">A rough range helps us suggest materials and options. It’s fine if you’re still figuring that out.</div></div></div>
 <button class="btn btn-gold" type="submit">Send project request</button>
-<p class="after notice" hidden>Thanks for telling us about your project. We’ll review the details and get back to you about the next step.<br><span class="confirm">Preview only: this form is not connected yet. Requests will go to Tyler by email once the site moves to Webflow.</span></p>
+<p class="after notice" hidden>Thanks for telling us about your project. We’ll review the details and get back to you about the next step.</p>
 </form>
 </div></section>
 <div class="cta-band"><div class="wrap">
@@ -126,8 +126,19 @@ document.querySelectorAll('form.request').forEach(function (f) {
     var em = f.querySelector('[name=email]'), ph = f.querySelector('[name=phone]'), msg = f.querySelector('.reach-error');
     if (!em.value.trim() && !ph.value.trim()) { msg.hidden = false; ph.focus(); return; }
     msg.hidden = true;
-    f.querySelector('.after').hidden = false;
-    f.querySelector('button[type=submit]').disabled = true;
+    var btn = f.querySelector('button[type=submit]');
+    btn.disabled = true;
+    fetch('/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(new FormData(f)).toString()
+    }).then(function (res) {
+      if (!res.ok) throw res;
+      f.querySelector('.after').hidden = false;
+    }).catch(function () {
+      btn.disabled = false;
+      alert('Sorry, that did not send. Please call or text 913-708-4765 instead.');
+    });
   });
 });
 </script>
