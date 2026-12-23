@@ -21,7 +21,7 @@ const locText = (p) => p.location.replace(/\s*\[CONFIRM[^\]]*\]/g, '').trim();
 const locHtml = (p) => mark(p.location);
 
 // Request form behaviour: phone OR email is enough; budget "range" reveals a free-text field. No calendar, ever.
-// Sends to Netlify Forms (the form tag carries data-netlify). On another host, connect a different form service here.
+// Opens the visitor's own email app with the request filled in, addressed to site.email. Works on any host, no form service.
 const formScript = `<script>
 document.querySelectorAll('form.request').forEach(function (f) {
   var b = f.querySelector('select[name=budget]'), r = f.querySelector('.budget-range');
@@ -31,19 +31,11 @@ document.querySelectorAll('form.request').forEach(function (f) {
     var em = f.querySelector('[name=email]'), ph = f.querySelector('[name=phone]'), msg = f.querySelector('.reach-error');
     if (!em.value.trim() && !ph.value.trim()) { msg.hidden = false; ph.focus(); return; }
     msg.hidden = true;
-    var btn = f.querySelector('button[type=submit]');
-    btn.disabled = true;
-    fetch('/', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams(new FormData(f)).toString()
-    }).then(function (res) {
-      if (!res.ok) throw res;
-      f.querySelector('.after').hidden = false;
-    }).catch(function () {
-      btn.disabled = false;
-      alert('Sorry, that did not send. Please call or text ${site.phone} instead.');
-    });
+    var val = function (n) { return (f.elements[n] && f.elements[n].value.trim()) || ''; };
+    var lines = [['Name', 'name'], ['City or ZIP', 'city'], ['Phone', 'phone'], ['Email', 'email'], ['Project type', 'type'], ['Preferred start', 'timeline'], ['Size', 'size'], ['Budget', 'budget'], ['Budget range', 'budget_range'], ['About the project', 'description']]
+      .filter(function (x) { return val(x[1]); }).map(function (x) { return x[0] + ': ' + val(x[1]); });
+    f.querySelector('.after').hidden = false;
+    window.location.href = 'mailto:${site.email}?subject=' + encodeURIComponent('Project request from ' + val('name')) + '&body=' + encodeURIComponent(lines.join('\\r\\n'));
   });
 });
 </script>`;
@@ -200,7 +192,7 @@ const galleryByStage = (items) => {
 // short description, and phone OR email. No street address up front. Ends with a project request, never a calendar.
 const opts = (prompt, list) => `<option value="">${prompt}</option>${list.map((t) => `<option>${t}</option>`).join('')}`;
 const requestForm = (id) => `
-<form class="request" name="${id === 'req' ? 'ballpark' : id}" method="POST" data-netlify="true">
+<form class="request">
 <div class="row"><div><label for="${id}-name">Name</label><input id="${id}-name" name="name" required autocomplete="name"></div><div><label for="${id}-city">City or ZIP code</label><input id="${id}-city" name="city" required autocomplete="address-level2"></div></div>
 <fieldset class="reach"><legend>How can we reach you?</legend><p class="hint">${request.contactHint}</p>
 <div class="row"><div><label for="${id}-phone">Phone</label><input id="${id}-phone" name="phone" type="tel" autocomplete="tel"></div><div><label for="${id}-email">Email</label><input id="${id}-email" name="email" type="email" autocomplete="email"></div></div>
@@ -321,7 +313,7 @@ ${hero({ kicker: locHtml(p), h1: p.name, answer: p.summary, image: p.hero, alt: 
 ${p.blocks ? `<section class="story"><div class="wrap">${storyBlocks(p.blocks)}</div></section>` : ''}
 <section${p.blocks ? ' class="story-facts"' : ''}><div class="wrap narrow prose">${mark(p.story)}
 ${p.materials.length ? `<h2>Materials</h2><ul class="facts materials">${p.materials.map((m) => `<li>${m}</li>`).join('')}</ul>` : ''}
-<ul class="facts"><li><strong>Location</strong>${locHtml(p)}</li><li><strong>Services</strong>${svcLinks.map((s) => `<a href="/${s.slug}/">${s.nav}</a>`).join(' · ')}</li></ul>
+<ul class="facts">${p.location ? `<li><strong>Location</strong>${locHtml(p)}</li>` : ''}<li><strong>Services</strong>${svcLinks.map((s) => `<a href="/${s.slug}/">${s.nav}</a>`).join(' · ')}</li></ul>
 </div></section>
 ${p.gallery.length ? `<section class="alt"><div class="wrap">${galleryByStage(p.gallery)}</div></section>` : ''}
 ${t ? `<section><div class="wrap narrow">${tBlock(p.testimonial, p.testimonialHeading || 'Client review')}</div></section>` : ''}
@@ -452,7 +444,7 @@ ${areasBlock()}`,
 // Privacy
 add('/privacy/', layout({
   title: 'Privacy Policy | Bespoke Contracting LLC', desc: 'How Bespoke Contracting LLC handles information submitted through this website.', path: '/privacy/', noindex: true,
-  // Describes the launch setup: Netlify form handling, Google Workspace email. If Google Analytics is added later, add a paragraph about it here.
+  // Forms open the visitor's email app; nothing is stored by the site. If Google Analytics is added later, add a paragraph about it here.
   body: `<section><div class="wrap narrow prose"><h1>Privacy Policy</h1>
 <p>This page explains what happens to the information you send ${site.name} through this website.</p>
 <h2>What we collect</h2>
@@ -460,7 +452,7 @@ add('/privacy/', layout({
 <h2>How we use it</h2>
 <p>We use your information to review your request, discuss a ballpark or estimate, communicate with you about your project, and arrange a site visit if we invite you to one. Scheduling invitations are sent privately, by email or another way we agree on with you.</p>
 <h2>Who handles it</h2>
-<p>This website runs on Netlify. Netlify processes and stores form submissions and sends them to our business email, which runs on Google Workspace. We don’t sell your information, and we don’t share it with anyone else for marketing.</p>
+<p>This website doesn’t store what you type in the form. When you send a request, your own email app opens with it filled in, and you send it to our business email, which runs on Google Workspace. We don’t sell your information, and we don’t share it with anyone else for marketing.</p>
 <h2>Questions</h2>
 <p>Email <a href="mailto:${site.email}">${site.email}</a> or call or text <a href="tel:${site.phoneTel}">${site.phone}</a>.</p></div></section>`,
 }));

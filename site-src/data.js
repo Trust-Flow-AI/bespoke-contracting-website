@@ -6,7 +6,7 @@
 const site = {
   name: 'Bespoke Contracting LLC',
   shortName: 'Bespoke',
-  url: 'https://bespokecontractingllc.com',
+  url: 'https://www.bespokecontractingllc.com',
   phone: '913-708-4765',
   phoneTel: '+19137084765',
   email: 'tyler@bespokecontractingllc.com',
@@ -16,12 +16,12 @@ const site = {
   founded: 'September 2023',
   cta: 'Request a free ballpark',
   submit: 'Send project request',
-  afterSubmit: 'Thanks for telling us about your project. We’ll review the details and get back to you about the next step.',
+  afterSubmit: 'Your email app should open with your request filled in. Press Send there to finish. If nothing opens, call or text 913-708-4765 or email tyler@bespokecontractingllc.com.',
   badges: ['Insured', 'Free ballpark estimates', 'Design & build'],
   warranty: 'We offer one year on general workmanship and five years on structural workmanship for new deck framing. Manufacturer warranties cover materials separately. For repairs, workmanship coverage applies to the new work performed. Full terms are provided in the written project agreement.',
   description: 'Bespoke is a Kansas City outdoor living design-build company. We work with you on the layout and materials for your deck, porch, or pergola, then build it.',
   gbpUrl: 'https://maps.app.goo.gl/griE3bqvJVq4U5jV8',
-  // Forms send through Netlify Forms once the site is hosted there with form detection turned on.
+  // Forms open the visitor's email app, addressed to the email above.
   formsLive: true,
   formsPreviewNote: 'Preview only: this form is not connected yet.',
 };
@@ -175,7 +175,7 @@ const projects = [
     // Round 2 porch ZIP (2026-11-28). Separate job from the 50-Foot Front Porch Rebuild. City not supplied yet.
     slug: 'front-porch-with-slat-skirting',
     name: 'Front Porch with Custom Slat Skirting',
-    location: '[CONFIRM city]',
+    location: '', // type the city here to show it on the site
     group: 'showcase',
     types: ['covered-decks-porches', 'custom-decks'],
     summary: 'A low front porch in pressure-treated Southern yellow pine, finished with horizontal slat skirting.', // banner line written from Tyler's facts [flagged to Tyler]

@@ -13,4 +13,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://bespokecontractingllc.com/sitemap.xml
+Sitemap: https://www.bespokecontractingllc.com/sitemap.xml
